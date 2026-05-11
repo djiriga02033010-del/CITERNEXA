@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CITERNEX — Gestion intelligente de citerne de carburant</title>
+  <meta name="description" content="CITERNEX est une interface de gestion de citerne de carburant : stocks, caisse, banque, achats, ventes, fournisseurs, clients et rapports.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <main id="login-screen" class="login-screen" aria-labelledby="login-title">
+    <section class="login-card">
+      <article class="brand-panel" aria-label="Présentation CITERNEX">
+        <span class="brand-mark"><i class="fa-solid fa-gas-pump" aria-hidden="true"></i></span>
+        <h1 id="login-title">CITERNEX</h1>
+        <p>Logiciel Intelligent de Gestion de Citerne de Carburant</p>
+        <ul class="feature-list">
+          <li><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Traçabilité des opérations</li>
+          <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Stocks et trésorerie en temps réel</li>
+          <li><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Achats, ventes et règlements</li>
+        </ul>
+      </article>
+
+      <form id="login-form" class="auth-form">
+        <h2>Connexion sécurisée</h2>
+        <p class="muted">Démonstration front-end. Essayez <strong>admin</strong> / <strong>admin123</strong>.</p>
+        <label for="username-input">Identifiant</label>
+        <input id="username-input" name="username" type="text" autocomplete="username" required placeholder="ex. admin">
+        <label for="password-input">Mot de passe</label>
+        <input id="password-input" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        <button type="submit" class="primary-button"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Se connecter</button>
+        <button type="button" id="reset-password-button" class="text-button">Réinitialiser le mot de passe</button>
+        <p id="login-message" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <section id="app-shell" class="app-shell hidden" aria-label="Application CITERNEX">
+    <aside id="sidebar" class="sidebar">
+      <header class="sidebar-header">
+        <span class="brand-mark small"><i class="fa-solid fa-gas-pump" aria-hidden="true"></i></span>
+        <div>
+          <strong>CITERNEX</strong>
+          <small>Fuel Management</small>
+        </div>
+      </header>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button class="nav-link active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Tableau de bord</span></button>
+        <button class="nav-link" data-view="treasury"><i class="fa-solid fa-cash-register"></i><span>Trésorerie</span></button>
+        <button class="nav-link" data-view="bank"><i class="fa-solid fa-building-columns"></i><span>Banque</span></button>
+        <button class="nav-link" data-view="stocks"><i class="fa-solid fa-oil-can"></i><span>Stocks citernes</span></button>
+        <button class="nav-link" data-view="suppliers"><i class="fa-solid fa-truck-field"></i><span>Fournisseurs</span></button>
+        <button class="nav-link" data-view="customers"><i class="fa-solid fa-users"></i><span>Clients</span></button>
+        <button class="nav-link" data-view="purchases"><i class="fa-solid fa-cart-shopping"></i><span>Achats</span></button>
+        <button class="nav-link" data-view="sales"><i class="fa-solid fa-hand-holding-dollar"></i><span>Ventes</span></button>
+        <button class="nav-link" data-view="vehicles"><i class="fa-solid fa-truck-moving"></i><span>Véhicules</span></button>
+        <button class="nav-link" data-view="reports"><i class="fa-solid fa-chart-pie"></i><span>Rapports</span></button>
+        <button class="nav-link admin-only" data-view="users"><i class="fa-solid fa-user-shield"></i><span>Utilisateurs</span></button>
+        <button class="nav-link admin-only" data-view="audit"><i class="fa-solid fa-clock-rotate-left"></i><span>Journaux</span></button>
+      </nav>
+      <footer class="sidebar-footer">
+        <span id="role-badge" class="role-badge">Administrateur</span>
+      </footer>
+    </aside>
+
+    <main class="content-area">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-button" aria-label="Ouvrir ou fermer le menu"><i class="fa-solid fa-bars"></i></button>
+        <section>
+          <h2 id="view-title">Tableau de bord</h2>
+          <p id="view-subtitle">Vue d’ensemble financière, commerciale et logistique.</p>
+        </section>
+        <div class="topbar-actions">
+          <div class="search-field">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="global-search" type="search" placeholder="Rechercher..." aria-label="Recherche globale">
+          </div>
+          <button id="logout-button" class="secondary-button"><i class="fa-solid fa-power-off"></i> Déconnexion</button>
+        </div>
+      </header>
+
+      <section id="alert-zone" class="alert-zone" aria-live="polite"></section>
+
+      <section id="dashboard-view" class="view active-view">
+        <section class="kpi-grid" aria-label="Indicateurs clés">
+          <article class="kpi-card">
+            <span class="kpi-icon"><i class="fa-solid fa-droplet"></i></span>
+            <p>Stock total</p>
+            <strong id="kpi-stock">0 L</strong>
+            <small>Volume carburant disponible</small>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-icon"><i class="fa-solid fa-wallet"></i></span>
+            <p>Solde caisse</p>
+            <strong id="kpi-cash">0</strong>
+            <small>Entrées - sorties</small>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-icon"><i class="fa-solid fa-building-columns"></i></span>
+            <p>Solde banque</p>
+            <strong id="kpi-bank">0</strong>
+            <small>Tous comptes bancaires</small>
+          </article>
+          <article class="kpi-card warning-card">
+            <span class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            <p>Alertes</p>
+            <strong id="kpi-alerts">0</strong>
+            <small>Stocks bas et documents expirants</small>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel chart-panel">
+            <header class="panel-header">
+              <h3>Évolution achats / ventes</h3>
+              <span class="tag">Mensuel</span>
+            </header>
+            <div class="chart-box"><canvas id="flow-chart"></canvas></div>
+          </article>
+          <article class="panel chart-panel">
+            <header class="panel-header">
+              <h3>Répartition du stock</h3>
+              <span class="tag">Citernes</span>
+            </header>
+            <div class="chart-box"><canvas id="stock-chart"></canvas></div>
+          </article>
+        </section>
+
+        <section class="panel">
+          <header class="panel-header">
+            <h3>Dernières opérations</h3>
+            <button class="secondary-button compact" data-view-target="audit">Voir le journal</button>
+          </header>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Date</th><th>Utilisateur</th><th>Module</th><th>Action</th><th>Détails</th></tr></thead>
+              <tbody id="recent-activity-table"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="treasury-view" class="view">
+        <section class="module-layout">
+          <form id="cash-form" class="panel form-panel" data-table="cash_operations">
+            <h3>Nouvelle opération de caisse</h3>
+            <div class="form-grid">
+              <label>Date<input name="date" type="date" required></label>
+              <label>Type<select name="type" required><option>Entrée</option><option>Sortie</option></select></label>
+              <label>Catégorie<select name="category"><option>Vente</option><option>Achat</option><option>Dépense</option><option>Versement</option><option>Autre</option></select></label>
+              <label>Montant<input name="amount" type="number" min="0" step="0.01" required></label>
+              <label class="wide">Description<textarea name="description" rows="3" placeholder="Motif de l’opération"></textarea></label>
+            </div>
+            <button class="primary-button" type="submit">Enregistrer</button>
+          </form>
+          <article class="panel">
+            <header class="panel-header"><h3>Journal de caisse</h3><strong id="cash-balance-label">Solde : 0</strong></header>
+            <div class="table-wrapper"><table><thead><tr><th>Date</th><th>Type</th><th>Catégorie</th><th>Montant</th><th>Description</th><th></th></tr></thead><tbody id="cash-table"></tbody></table></div>
+          </article>
+        </section>
+      </section>
+
+      <section id="bank-view" class="view">
+        <section class="module-layout two-columns">
+          <form id="bank-account-form" class="panel form-panel">
+            <h3>Compte bancaire</h3>
+            <div class="form-grid single">
+              <label>Banque<input name="bank_name" required placeholder="Nom de la banque"></label>
+              <label>N° compte<input name="account_number" required></label>
+              <label>Devise<select name="currency"><option>XOF</option><option>EUR</option><option>USD</option></select></label>
+              <label>Solde initial<input name="balance" type="number" step="0.01" value="0"></label>
+            </div>
+            <button class="primary-button" type="submit">Créer le compte</button>
+          </form>
+          <form id="bank-operation-form" class="panel form-panel">
+            <h3>Opération bancaire</h3>
+            <div class="form-grid single">
+              <label>Date<input name="date" type="date" required></label>
+              <label>Compte<select name="account_id" id="bank-account-select" required></select></label>
+              <label>Type<select name="type"><option>Dépôt</option><option>Retrait</option><option>Virement</option></select></label>
+              <label>Montant<input name="amount" type="number" min="0" step="0.01" required></label>
+              <label>Description<textarea name="description" rows="2"></textarea></label>
+            </div>
+            <button class="primary-button" type="submit">Enregistrer</button>
+          </form>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><h3>Historique bancaire & rapprochement</h3><strong id="bank-balance-label">Total : 0</strong></header>
+          <div class="table-wrapper"><table><thead><tr><th>Date</th><th>Banque</th><th>Type</th><th>Montant</th><th>Rapproché</th><th>Description</th><th></th></tr></thead><tbody id="bank-table"></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="stocks-view" class="view">
+        <section class="module-layout">
+          <form id="tank-form" class="panel form-panel">
+            <h3>Citerne / stock carburant</h3>
+            <div class="form-grid">
+              <label>Nom<input name="name" required placeholder="Citerne principale"></label>
+              <label>Carburant<select name="fuel_type"><option>Gasoil</option><option>Essence</option><option>Pétrole</option><option>Fuel lourd</option></select></label>
+              <label>Capacité (L)<input name="capacity_liters" type="number" min="1" required></label>
+              <label>Stock actuel (L)<input name="current_liters" type="number" min="0" required></label>
+              <label>Seuil alerte (L)<input name="alert_threshold" type="number" min="0" required></label>
+              <label>Emplacement<input name="location" placeholder="Dépôt / Site"></label>
+            </div>
+            <button class="primary-button" type="submit">Enregistrer citerne</button>
+          </form>
+          <article class="panel">
+            <header class="panel-header"><h3>État des citernes</h3><span class="tag">Temps réel</span></header>
+            <div id="tank-cards" class="tank-grid"></div>
+          </article>
+        </section>
+      </section>
+
+      <section id="suppliers-view" class="view">
+        <section class="module-layout">
+          <form id="supplier-form" class="panel form-panel">
+            <h3>Fiche fournisseur</h3>
+            <div class="form-grid">
+              <label>Raison sociale<input name="name" required></label>
+              <label>Contact<input name="contact"></label>
+              <label>Téléphone<input name="phone"></label>
+              <label>Email<input name="email" type="email"></label>
+              <label>Carburant<select name="fuel_type"><option>Gasoil</option><option>Essence</option><option>Pétrole</option><option>Fuel lourd</option></select></label>
+              <label>Solde<input name="balance" type="number" step="0.01" value="0"></label>
+              <label class="wide">Adresse<textarea name="address" rows="2"></textarea></label>
+              <label class="wide">Conditions commerciales<textarea name="terms" rows="2"></textarea></label>
+            </div>
+            <button class="primary-button" type="submit">Enregistrer fournisseur</button>
+          </form>
+          <article class="panel"><header class="panel-header"><h3>Liste fournisseurs</h3></header><div class="table-wrapper"><table><thead><tr><th>Nom</th><th>Contact</th><th>Téléphone</th><th>Carburant</th><th>Solde</th><th></th></tr></thead><tbody id="suppliers-table"></tbody></table></div></article>
+        </section>
+      </section>
+
+      <section id="customers-view" class="view">
+        <section class="module-layout">
+          <form id="customer-form" class="panel form-panel">
+            <h3>Fiche client</h3>
+            <div class="form-grid">
+              <label>Nom<input name="name" required></label>
+              <label>Contact<input name="contact"></label>
+              <label>Téléphone<input name="phone"></label>
+              <label>Email<input name="email" type="email"></label>
+              <label>Solde<input name="balance" type="number" step="0.01" value="0"></label>
+              <label class="wide">Adresse<textarea name="address" rows="2"></textarea></label>
+            </div>
+            <button class="primary-button" type="submit">Enregistrer client</button>
+          </form>
+          <article class="panel"><header class="panel-header"><h3>Liste clients</h3></header><div class="table-wrapper"><table><thead><tr><th>Nom</th><th>Contact</th><th>Téléphone</th><th>Email</th><th>Solde</th><th></th></tr></thead><tbody id="customers-table"></tbody></table></div></article>
+        </section>
+      </section>
+
+      <section id="purchases-view" class="view">
+        <section class="module-layout">
+          <form id="purchase-form" class="panel form-panel">
+            <h3>Commande / achat carburant</h3>
+            <div class="form-grid">
+              <label>Date<input name="date" type="date" required></label>
+              <label>Fournisseur<select name="supplier_id" id="purchase-supplier-select" required></select></label>
+              <label>Carburant<select name="fuel_type"><option>Gasoil</option><option>Essence</option><option>Pétrole</option><option>Fuel lourd</option></select></label>
+              <label>Quantité (L)<input name="quantity_liters" type="number" min="1" required></label>
+              <label>Prix unitaire<input name="unit_price" type="number" min="0" step="0.01" required></label>
+              <label>Statut<select name="status"><option>Brouillon</option><option>Validée</option><option>Réceptionnée</option><option>Annulée</option></select></label>
+              <label>Facture<input name="invoice_number" placeholder="N° facture"></label>
+              <label>Montant réglé<input name="paid_amount" type="number" min="0" step="0.01" value="0"></label>
+            </div>
+            <button class="primary-button" type="submit">Enregistrer achat</button>
+          </form>
+          <article class="panel"><header class="panel-header"><h3>Historique des achats</h3></header><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Fournisseur</th><th>Carburant</th><th>Qté</th><th>Total</th><th>Statut</th><th></th></tr></thead><tbody id="purchases-table"></tbody></table></div></article>
+        </section>
+      </section>
+
+      <section id="sales-view" class="view">
+        <section class="module-layout">
+          <form id="sale-form" class="panel form-panel">
+            <h3>Vente / livraison carburant</h3>
+            <div class="form-grid">
+              <label>Date<input name="date" type="date" required></label>
+              <label>Client<select name="customer_id" id="sale-customer-select" required></select></label>
+              <label>Carburant<select name="fuel_type"><option>Gasoil</option><option>Essence</option><option>Pétrole</option><option>Fuel lourd</option></select></label>
+              <label>Quantité (L)<input name="quantity_liters" type="number" min="1" required></label>
+              <label>Prix unitaire<input name="unit_price" type="number" min="0" step="0.01" required></label>
+              <label>Livraison<select name="delivery_status"><option>Prévue</option><option>Livrée</option><option>Annulée</option></select></label>
+              <label>Montant encaissé<input name="paid_amount" type="number" min="0" step="0.01" value="0"></label>
+            </div>
+            <button class="primary-button" type="submit">Enregistrer vente</button>
+          </form>
+          <article class="panel"><header class="panel-header"><h3>Historique des ventes</h3></header><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Client</th><th>Carburant</th><th>Qté</th><th>Total</th><th>Livraison</th><th></th></tr></thead><tbody id="sales-table"></tbody></table></div></article>
+        </section>
+      </section>
+
+      <section id="vehicles-view" class="view">
+        <section class="module-layout">
+          <form id="vehicle-form" class="panel form-panel">
+            <h3>Véhicule & documents</h3>
+            <div class="form-grid">
+              <label>Immatriculation<input name="plate_number" required></label>
+              <label>Marque / modèle<input name="brand_model"></label>
+              <label>Chauffeur<input name="driver"></label>
+              <label>Assurance expire le<input name="insurance_expiry" type="date"></label>
+              <label>Visite technique expire le<input name="technical_visit_expiry" type="date"></label>
+              <label>État<select name="status"><option>Disponible</option><option>En livraison</option><option>Maintenance</option><option>Inactif</option></select></label>
+            </div>
+            <button class="primary-button" type="submit">Enregistrer véhicule</button>
+          </form>
+          <article class="panel"><header class="panel-header"><h3>Parc véhicules</h3></header><div class="table-wrapper"><table><thead><tr><th>Immat.</th><th>Modèle</th><th>Chauffeur</th><th>Assurance</th><th>Visite</th><th>État</th><th></th></tr></thead><tbody id="vehicles-table"></tbody></table></div></article>
+        </section>
+      </section>
+
+      <section id="reports-view" class="view">
+        <section class="report-grid">
+          <article class="panel report-card"><h3>Situation de trésorerie</h3><p id="report-treasury">—</p></article>
+          <article class="panel report-card"><h3>Situation commerciale</h3><p id="report-commerce">—</p></article>
+          <article class="panel report-card"><h3>Dette fournisseurs</h3><p id="report-supplier-debt">—</p></article>
+          <article class="panel report-card"><h3>Créances clients</h3><p id="report-customer-debt">—</p></article>
+        </section>
+        <article class="panel chart-panel">
+          <header class="panel-header"><h3>Statistiques financières</h3><button id="print-report-button" class="secondary-button compact">Imprimer</button></header>
+          <div class="chart-box tall"><canvas id="finance-chart"></canvas></div>
+        </article>
+      </section>
+
+      <section id="users-view" class="view">
+        <section class="module-layout">
+          <form id="user-form" class="panel form-panel">
+            <h3>Création utilisateur</h3>
+            <div class="form-grid">
+              <label>Nom complet<input name="full_name" required></label>
+              <label>Identifiant<input name="username" autocomplete="username" required></label>
+              <label>Mot de passe<input name="password" type="password" autocomplete="new-password" required></label>
+              <label>Rôle<select name="role"><option>Administrateur</option><option>Gestionnaire</option><option>Comptable</option><option>Opérateur</option></select></label>
+            </div>
+            <button class="primary-button" type="submit">Créer compte</button>
+          </form>
+          <article class="panel"><header class="panel-header"><h3>Comptes utilisateurs</h3></header><div class="table-wrapper"><table><thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Actif</th><th>Dernière connexion</th><th></th></tr></thead><tbody id="users-table"></tbody></table></div></article>
+        </section>
+      </section>
+
+      <section id="audit-view" class="view">
+        <section class="module-layout two-columns">
+          <article class="panel"><header class="panel-header"><h3>Historique des actions</h3></header><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Module</th><th>Action</th><th>Détails</th></tr></thead><tbody id="audit-table"></tbody></table></div></article>
+          <article class="panel"><header class="panel-header"><h3>Journal des connexions</h3></header><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Identifiant</th><th>Statut</th><th>Rôle</th></tr></thead><tbody id="login-log-table"></tbody></table></div></article>
+        </section>
+      </section>
+    </main>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
